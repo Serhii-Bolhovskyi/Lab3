@@ -1,6 +1,8 @@
+using Lab_3.Composite.Observer;
+
 namespace Lab_3.Composite;
 
-public class LightElementNode : LightNode
+public class LightElementNode : LightNode, IEventEmitter
 {
     public string TagName { get; }
     public DisplayType Display  { get; }
@@ -11,6 +13,8 @@ public class LightElementNode : LightNode
 
     private readonly List<string>    _cssClasses = new();
     private readonly List<LightNode> _children   = new();
+    
+    private readonly Dictionary<string, List<IEventListener>> _listeners = new();
 
     public LightElementNode(
         string tagName,
@@ -26,6 +30,41 @@ public class LightElementNode : LightNode
             _cssClasses.AddRange(cssClasses);
     }
     
+    // IEventEmitter 
+
+    public void AddEventListener(string eventType, IEventListener listener)
+    {
+        if (!_listeners.ContainsKey(eventType))
+            _listeners[eventType] = new List<IEventListener>();
+
+        _listeners[eventType].Add(listener);
+        Console.WriteLine($" [+] Підписано '{eventType}' на <{TagName}>");
+    }
+
+    public void RemoveEventListener(string eventType, IEventListener listener)
+    {
+        if (_listeners.TryGetValue(eventType, out var list))
+        {
+            list.Remove(listener);
+            Console.WriteLine($" [-] Відписано '{eventType}' від <{TagName}>");
+        }
+    }
+    
+    public void DispatchEvent(string eventType)
+    {
+        Console.WriteLine($"\n Dispatch '{eventType}' → <{TagName}>");
+
+        if (!_listeners.TryGetValue(eventType, out var list) || list.Count == 0)
+        {
+            Console.WriteLine($" Немає підписників для '{eventType}'.");
+            return;
+        }
+        
+        foreach (var listener in list)
+            listener.HandleEvent(eventType, this);
+    }
+
+
     public LightElementNode Add(LightNode child)
     {
         if (Closing == ClosingType.Single)
