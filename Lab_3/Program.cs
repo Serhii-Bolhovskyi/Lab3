@@ -2,6 +2,7 @@
 using Lab_3.Bridge;
 using Lab_3.Composite;
 using Lab_3.Composite.Observer;
+using Lab_3.Composite.Strategy;
 using Lab_3.Decorator;
 using Lab_3.Flyweight;
 using Lab_3.Proxy;
@@ -366,4 +367,46 @@ foreach (var node in flyweightNodes.Take(10))
     Console.WriteLine(node.OuterHTML());
             
             
+// Strategy
+
+Console.WriteLine("LightHTML - Стратегія (Image)");
+
+File.WriteAllBytes("test.png", new byte[] { 0x89, 0x50, 0x4E, 0x47 }); 
+
+// Автоматичний вибір стратегії по href
+Console.WriteLine("Автоматичний вибір стратегії ");
+
+var localImage = new LightImageNode("test.png", "Локальне зображення");
+var networkImage = new LightImageNode(
+    "https://www.gstatic.com/webp/gallery/1.jpg", "Мережеве зображення");
+
+Console.WriteLine($"\n Стратегія для '{localImage.Href}':");
+byte[] localData = localImage.LoadImage();
+Console.WriteLine($" Розмір: {localData.Length} байт");
+
+Console.WriteLine($"\n Стратегія для '{networkImage.Href}':");
+byte[] networkData = networkImage.LoadImage();
+Console.WriteLine($" Розмір: {networkData.Length} байт");
+
+Console.WriteLine("\n Повторне завантаження (кеш) ");
+localImage.LoadImage();
+
+Console.WriteLine("\nHTML дерево з Image елементами ");
+
+var article = new LightElementNode("article")
+    .Add(new LightElementNode("h1")
+        .Add(new LightTextNode("Галерея зображень")))
+    .Add(localImage)
+    .Add(networkImage)
+    .Add(new LightElementNode("p")
+        .Add(new LightTextNode("Кінець галереї.")));
+
+Console.WriteLine(article.OuterHTML());
+
+Console.WriteLine("Явна передача стратегії");
+var customImage = new LightImageNode(
+    "some/path/image.jpg",
+    "Кастомна стратегія",
+    new FileImageLoadStrategy());   
+customImage.LoadImage();
             
