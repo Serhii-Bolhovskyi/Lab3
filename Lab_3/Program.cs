@@ -1,6 +1,7 @@
 ﻿using Lab_3.Adapter;
 using Lab_3.Bridge;
 using Lab_3.Composite;
+using Lab_3.Composite.Observer;
 using Lab_3.Decorator;
 using Lab_3.Flyweight;
 using Lab_3.Proxy;
@@ -210,12 +211,54 @@ var table = new LightElementNode("table", cssClasses: new[] { "students", "borde
 
 Console.WriteLine(table.OuterHTML());
 
+// Observer
+Console.WriteLine("LightHTML — Патерн Спостерігач");
+
+var button = new LightElementNode("button", DisplayType.Inline,
+    cssClasses: new[] { "btn", "btn-primary" });
+button.Add(new LightTextNode("Натисни мене"));
+
+var div = new LightElementNode("div", cssClasses: new[] { "container" });
+div.Add(button);
+
+var logger  = new LogListener();
+var click1  = new ClickListener("handler1");
+var click2  = new ClickListener("handler2");
+var hover   = new MouseOverListener("hoverHandler");
+    
+// Підписка на події 
+Console.WriteLine("── Підписка ─────────────────────────────────");
+button.AddEventListener("click", click1);
+button.AddEventListener("click", click2);   
+button.AddEventListener("mouseover", hover);
+button.AddEventListener("click", logger);
+button.AddEventListener("focus", logger);
+
+div.AddEventListener("click", logger);
+
+// Симулюємо події 
+Console.WriteLine("\n Симуляція подій");
+button.DispatchEvent("click");      
+button.DispatchEvent("mouseover");  
+button.DispatchEvent("focus");       
+button.DispatchEvent("keydown");   
+
+div.DispatchEvent("click");   
+
+// Відписка і повторний dispatch 
+Console.WriteLine("\n Відписка click2 і повторний click");
+button.RemoveEventListener("click", click2);
+button.DispatchEvent("click"); 
+
+Console.WriteLine("\n outerHTML");
+Console.WriteLine(div.OuterHTML());
+
 // Статистика вузла 
 
 Console.WriteLine($"<table> дочірніх вузлів : {table.ChildCount}");
-Console.WriteLine($"<table> CSS класи       : {string.Join(", ", table.CssClasses)}");
+Console.WriteLine($"<table> CSS класи : {string.Join(", ", table.CssClasses)}");
 Console.WriteLine($"<table> тип відображення: {table.Display}");
-Console.WriteLine($"<table> тип закриття    : {table.Closing}");
+Console.WriteLine($"<table> тип закриття : {table.Closing}");
 
 var img = new LightElementNode("img",
     DisplayType.Inline, ClosingType.Single,
@@ -240,9 +283,8 @@ Console.WriteLine(p1.InnerHTML(indent: 1));
 
 // Flyweight
 
-// Генеруємо тестовий «текст книги»
-
-// Генератор тексту книги для демонстрації
+// Генеруємо текст книги
+// Генератор тексту книги 
 static string[] GenerateBookLines(int count)
 {
     var lines = new List<string>();
