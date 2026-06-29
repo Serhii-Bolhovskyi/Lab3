@@ -7,6 +7,7 @@ public class LightElementNode : LightNode
     public ClosingType Closing  { get; }
     
     public IReadOnlyList<string> CssClasses => _cssClasses;
+    public IReadOnlyList<LightNode> Children => _children;
     public int ChildCount => _children.Count;
 
     private readonly List<string>    _cssClasses = new();
@@ -35,11 +36,17 @@ public class LightElementNode : LightNode
         return this;
     }
 
-    public LightElementNode AddClass(string cssClass)
-    {
-        _cssClasses.Add(cssClass);
-        return this;
-    }
+    // Базові операції, якими керують Команди
+    public void AddChild(LightNode child) => _children.Add(child);
+
+    public void RemoveChildAt(int index) => _children.RemoveAt(index);
+
+    public void InsertChildAt(int index, LightNode child) =>
+        _children.Insert(index, child);
+
+    public void AddClass(string cssClass) => _cssClasses.Add(cssClass);
+
+    public void RemoveClass(string cssClass) => _cssClasses.Remove(cssClass);
     
     private string BuildOpenTag()
     {
