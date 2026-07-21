@@ -1,4 +1,5 @@
-namespace Lab_3.Composite;
+using Lab_3.Composite.State;
+using Lab_3.Composite;
 
 public class LightElementNode : LightNode
 {
@@ -8,10 +9,12 @@ public class LightElementNode : LightNode
     
     public IReadOnlyList<string> CssClasses => _cssClasses;
     public int ChildCount => _children.Count;
+    
+    public IDomState State { get; private set; }
 
     private readonly List<string>    _cssClasses = new();
     private readonly List<LightNode> _children   = new();
-
+    
     public LightElementNode(
         string tagName,
         DisplayType display = DisplayType.Block,
@@ -21,10 +24,23 @@ public class LightElementNode : LightNode
         TagName = tagName;
         Display = display;
         Closing = closing;
+        State = new CreatedState();
 
         if (cssClasses != null)
             _cssClasses.AddRange(cssClasses);
     }
+    
+    internal void SetState(IDomState newState)
+    {
+        Console.WriteLine($"  [Transition] <{TagName}>: {State.Name} → {newState.Name}");
+        State = newState;
+    }
+    
+    internal void AddClassInternal(string cssClass) => _cssClasses.Add(cssClass);
+    
+    public void Insert() => State.Insert(this);
+    public void Remove() => State.Remove(this);
+    public void ApplyClass(string newClass) => State.Update(this, newClass);
     
     public LightElementNode Add(LightNode child)
     {
