@@ -1,4 +1,5 @@
 using Lab_3.Composite;
+using Lab_3.Composite.Visitor;
 
 namespace Lab_3.Flyweight;
 
@@ -17,5 +18,10 @@ public sealed class FlyweightHtmlNode : LightNode
     {
         string pad = new string(' ', indent * 2);
         return $"{pad}<{_fw.TagName}>{_text}</{_fw.TagName}>";
+    }
+
+    public override void Accept(ILightNodeVisitor visitor)
+    {
+        throw new NotImplementedException();
     }
 }

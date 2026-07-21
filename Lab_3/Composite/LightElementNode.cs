@@ -1,3 +1,5 @@
+using Lab_3.Composite.Visitor;
+
 namespace Lab_3.Composite;
 
 public class LightElementNode : LightNode
@@ -39,6 +41,14 @@ public class LightElementNode : LightNode
     {
         _cssClasses.Add(cssClass);
         return this;
+    }
+    
+    public override void Accept(ILightNodeVisitor visitor)
+    {
+        visitor.VisitElement(this);
+        
+        foreach (var child in _children)
+            child.Accept(visitor);
     }
     
     private string BuildOpenTag()
